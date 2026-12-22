@@ -1,0 +1,17 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {hashCandidate, matchRange, checkHash, demoCount, readRange} from './public/core.mjs';
+const hash = '5BAA61E4C9B93F3F0682250B6CF8331B7EE68FD8';
+const suffix = hash.slice(5);
+test('standard SHA-1 lookup vector', async()=> assert.equal(await hashCandidate('password'),hash));
+test('exact UTF-8 preserving whitespace', async()=> {assert.notEqual(await hashCandidate('a '),await hashCandidate('a'));assert.equal(await hashCandidate('é'),'BF15BE717AC1B080B4F1C456692825891FF5073D')});
+test('input limits', async()=>{await assert.rejects(hashCandidate(''));await assert.rejects(hashCandidate('a'.repeat(1025)))});
+test('exact match with CRLF and padded entries',()=>assert.equal(matchRange(hash,suffix+':0\r\n'+suffix+':12\r\n'+'0'.repeat(35)+':0'),12));
+test('padded zero is not exposure',()=>assert.equal(matchRange(hash,suffix+':0'),0));
+test('nonmatching suffix is no match',()=>assert.equal(matchRange(hash,'0'.repeat(35)+':99'),0));
+test('invalid range fails closed',()=>{for(const r of ['',suffix+':-1',suffix+':1\nonsense',suffix+':1\n'+suffix+':2','A'.repeat(262145)])assert.throws(()=> matchRange(hash,r))});
+test('only intended five chars are transmitted',async()=>{let calls=0;assert.equal(await checkHash(hash,{fetcher:async(url,opts)=>{calls++;assert.equal(url,'https://api.pwnedpasswords.com/range/5BAA6');assert.equal(opts.method,'GET');assert.deepEqual(opts.headers,{'Add-Padding':'true'});assert.equal(opts.credentials,'omit');assert.equal(opts.cache,'no-store');assert.equal(opts.redirect,'error');assert.equal(opts.referrerPolicy,'no-referrer');assert.equal(opts.body,undefined);return new Response(suffix+':8')}}),8);assert.equal(calls,1)});
+test('bad hash never calls network',async()=>await assert.rejects(checkHash('bad',{fetcher:()=>assert.fail()})));
+test('HTTP errors do not become safe outcomes',async()=>await assert.rejects(checkHash(hash,{fetcher:async()=>new Response('unavailable',{status:503})})));
+test('stream size cap',async()=>await assert.rejects(readRange(new Response('A'.repeat(262145)))));
+test('demo deterministic fictional count',async()=>assert.equal(await demoCount(),42));
