@@ -37,3 +37,6 @@ button:not(:disabled):hover{box-shadow:inset 0 0 0 1px var(--accent)}
 a{color:var(--accent);text-underline-offset:3px}
 .privacy p:last-child{margin:0}
 @media(max-width:500px){main{padding:20px 14px 12px}.steps{grid-template-columns:1fr}.actions .primary{width:100%}.actions button:not(.primary){flex:1}.theme-switch{flex:none}.eyebrow{font-size:.78rem}}
+
+nav[aria-label="Continue on Have I Been Pwned"]{margin-top:16px;line-height:1.55}
+nav[aria-label="Continue on Have I Been Pwned"] p:last-child{margin:8px 0 0;color:var(--muted)}
