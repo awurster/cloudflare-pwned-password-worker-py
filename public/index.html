@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://api.pwnedpasswords.com; base-uri 'none'; form-action 'none'; img-src 'self';">
+<title>Password Exposure · Check a retired password</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="styles.css">
+<script src="theme.js" defer></script>
+<script type="module" src="app.mjs"></script>
+</head>
+<body>
+<main>
+<header>
+<div><p class="eyebrow">Password Exposure</p><h1>Has it been exposed?</h1><p class="intro">Check a retired password against known breach data without sending the password itself.</p></div>
+<button type="button" class="theme-switch" role="switch" aria-label="Dark mode" aria-checked="false" title="Toggle light / dark mode" data-theme-toggle data-theme-key="password-exposure-theme">
+<span class="theme-switch__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></span>
+<span class="theme-switch__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/></svg></span>
+</button>
+</header>
+<section class="panel" aria-labelledby="check-title">
+<div class="panel-head"><h2 id="check-title">Exposure check</h2><span class="local">Browser-side hashing</span></div>
+<p class="notice" id="input-note">Use a made-up or retired password only. Do not enter a password you still use.</p>
+<label for="candidate">Retired or example password</label>
+<input id="candidate" type="password" maxlength="1024" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="input-note" placeholder="Enter a retired password" disabled>
+<p class="hint">A live check sends a five-character hash prefix and your normal connection metadata to Have I Been Pwned. A demo sends nothing.</p>
+<div class="actions"><button id="check" class="primary" type="button" disabled>Check exposure</button><button id="demo" type="button" disabled>Try offline demo</button><button id="reset" type="button" disabled>Clear</button></div>
+<noscript>JavaScript is required; no password is submitted.</noscript>
+<section class="result" id="result" data-state="idle" role="status" aria-live="polite">
+<p id="result-label" class="result-label">Ready to check</p><p id="result-value" class="result-value" hidden></p><p id="result-detail">Try the fictional example to see how a result works.</p>
+</section>
+</section>
+<section class="panel privacy" aria-labelledby="privacy-title">
+<h2 id="privacy-title">What leaves your browser?</h2>
+<ol class="steps">
+<li><strong>Hash locally</strong><span>Web Crypto calculates a SHA-1 lookup identifier.</span></li>
+<li><strong>Send 5 of 40 characters</strong><span>A padded HTTPS range request goes directly to Have I Been Pwned.</span></li>
+<li><strong>Match locally</strong><span>The remaining hash characters stay in the browser.</span></li>
+</ol>
+<p class="hint">The prefix is not anonymous: the service can see your IP and request timing. A missing match does not prove a password is safe. SHA-1 is used only for the breach lookup, not secure password storage.</p>
+<p class="hint">No analytics, history or password exports. The field clears at submission; browser extensions, compromised devices and hosting code remain trust boundaries. <a href="https://haveibeenpwned.com/API/v3#PwnedPasswords" rel="noreferrer">HIBP methodology</a>.</p>
+</section>
+</main>
+<footer class="project-footer">Created by <a href="https://awurster.com/" rel="noreferrer">Andrew Wurster</a><span>·</span><a href="https://github.com/awurster/cloudflare-pwned-password-worker-py" rel="noreferrer">GitHub</a><span>·</span><span>v0.1.0 · Prototype</span></footer>
+</body></html>
